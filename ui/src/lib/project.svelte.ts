@@ -51,7 +51,11 @@ export const project = {
    * event). Distinct from `ensure`, which memoises the first request forever —
    * memoising this one would mean the top bar's counts never move again.
    */
-  reload(): Promise<void> {
+  reload(opts?: { clear?: boolean }): Promise<void> {
+    if (opts?.clear) {
+      stats = null;
+      error = null;
+    }
     inflight = null;
     return load();
   },

@@ -302,9 +302,14 @@
         <h2>No screen navigation in this graph</h2>
         <p>
           This view draws the routes a UI framework binds to components and the navigation calls
-          that reach them. The index has {payload.screens.length === 0 ? 'no routes' : 'routes'} but no
-          navigation between them — it is not an app with screens, or its router is one CodeGraph
-          does not read yet.
+          that reach them.
+          {#if payload.screens.length === 0}
+            The index has no screen navigation — it is not an app with screens, or its router is one
+            CodeGraph does not read yet.
+          {:else}
+            The index has routes, but no navigation between them — it is not an app with screens, or
+            its router is one CodeGraph does not read yet.
+          {/if}
         </p>
       </div>
     {:else if model !== null}

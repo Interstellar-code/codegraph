@@ -73,7 +73,7 @@
     setGraphAdapter(createHttpAdapter({ repo: next }));
     trail.reset();
     live.restart();
-    void project.reload();
+    void project.reload({ clear: true });
     void palette.reloadEntries();
     void trails.reload();
   }
@@ -204,6 +204,7 @@
         navigate(entryHref());
         break;
       case 's':
+        if (!hasScreens) break;
         event.preventDefault();
         navigate(screensHref());
         break;
