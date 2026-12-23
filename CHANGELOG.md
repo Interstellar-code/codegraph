@@ -69,6 +69,7 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - A lock file left behind by a killed `codegraph index` no longer blocks indexing and the MCP server once another program has been given its process ID, `codegraph unlock` now clears it, and the error names the process and the file. (#3839)
 - Indexing and the MCP server now start fewer worker threads when the machine or container is short of memory, instead of sizing them by the number of CPUs alone; `CODEGRAPH_PARSE_WORKERS` and `CODEGRAPH_QUERY_POOL_SIZE` still set the number exactly. (#2527)
 - `codegraph_explore` is faster on large indexes: indexing and syncing now save the answer to its slowest whole-graph lookup, one call no longer counts the graph twice, and name searches are served from an index. The index is upgraded on the first write after updating, with no re-index needed. (#3837)
+- Opening an index read-only no longer creates or rewrites `.codegraph/.gitignore`; indexing, syncing and other writing opens still repair it. (#3287)
 - In a JavaScript or JSX file, the value shown for a constant that holds a JSX element no longer has a `$` in place of a reserved attribute name (`for`, `class`) where the value is cut short; re-index such projects to correct it.
 - Indexing no longer runs out of memory on a file with an extremely long chain of nested calls.
 - A doc comment that begins or ends with an invisible character such as a byte-order mark is now indexed without it.
