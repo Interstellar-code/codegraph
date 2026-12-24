@@ -18,6 +18,11 @@ engine, UI, or `deploy/docker/**`, and on manual dispatch. It:
    hub checkout, rebuilds/recreates Compose services, and verifies `codegraph-mcp`
    stays running.
 
+The hub checkout is at `/opt/codegraph-hub`; there is no script file to install on
+the host. The workflow streams the script from the checked-out repository, so the
+script always matches the commit being deployed and a `git reset --hard` cannot
+change a script that is already running.
+
 No self-hosted runner is used. The public fork should not run untrusted pull requests
 on a tailnet runner with deploy credentials.
 
@@ -97,6 +102,9 @@ untracked runtime files. The existing `repos.txt` and `ts-state` remain in place
 across a reset.
 
 ## Verify a deploy
+
+The hub SSH target is `root@interstellar-llm.tailc8d717.ts.net` (Tailscale address
+`100.73.135.51`), not the older `codegraph-hub` tailnet name.
 
 - The GitHub Actions run should end green.
 - On the hub: `docker inspect --format '{{.State.Running}}' codegraph-mcp` should be
