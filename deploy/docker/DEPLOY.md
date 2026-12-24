@@ -85,8 +85,12 @@ The hub must already have:
   `https://github.com/Interstellar-code/codegraph.git`;
 - `docker compose` and permission to access the Docker daemon as `root`;
 - `flock` and writable `/var/lock` and `/var/log`;
-- ignored/untracked runtime files `deploy/docker/.env`, `deploy/docker/repos.txt`,
-  and `deploy/docker/ts-state/`.
+- untracked runtime files `deploy/docker/.env`, `deploy/docker/repos.txt`, and
+  `deploy/docker/ts-state/`.
+
+Nothing needs to be installed on the hub: the workflow streams
+`deploy/docker/deploy-codegraph.sh` over SSH stdin, so the script always matches the
+commit being deployed.
 
 The script refuses to run if tracked files have local changes, and it never cleans
 untracked runtime files. The existing `repos.txt` and `ts-state` remain in place
