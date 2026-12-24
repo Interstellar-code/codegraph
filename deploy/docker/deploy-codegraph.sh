@@ -37,7 +37,7 @@ if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
 fi
 
 before=$(git rev-parse --verify HEAD)
-git fetch --quiet origin main
+git fetch --quiet origin '+refs/heads/main:refs/remotes/origin/main'
 remote=$(git rev-parse --verify origin/main)
 
 if [[ "${before}" == "${remote}" && "${FORCE_DEPLOY}" != "1" ]]; then
