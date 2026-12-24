@@ -1,0 +1,53 @@
+name: Deploy CodeGraph Hub
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'ui/**'
+      - 'deploy/docker/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/deploy-codegraph.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c
+        with:
+          oauth-client-id: ${{ secrets.TAILSCALE_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TAILSCALE_OAUTH_SECRET }}
+          tags: tag:ci
+          ping: interstellar-llm.tailc8d717.ts.net
+
+      - name: Configure SSH
+        env:
+          DEPLOY_KEY: ${{ secrets.HUB_DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.HUB_SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d "${HOME}/.ssh"
+          printf '%s\n' "${DEPLOY_KEY}" > "${HOME}/.ssh/id_ed25519"
+          chmod 600 "${HOME}/.ssh/id_ed25519"
+          printf '%s\n' "${KNOWN_HOSTS}" > "${HOME}/.ssh/known_hosts"
+          chmod 644 "${HOME}/.ssh/known_hosts"
+
+      - name: Deploy CodeGraph on hub
+        env:
+          FORCE_DEPLOY: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+        run: |
+          ssh -o BatchMode=yes \
+              -o StrictHostKeyChecking=yes \
+              -o UserKnownHostsFile="${HOME}/.ssh/known_hosts" \
+              root@interstellar-llm.tailc8d717.ts.net \
+              "FORCE_DEPLOY=${FORCE_DEPLOY} bash -s" \
+              < deploy/docker/deploy-codegraph.sh
